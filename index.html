@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HadirKita — Absensi & Penggajian</title>
+<style>
+:root{--wine:#2563eb;--wine2:#1d4ed8;--bg:#f3f7ff;--ink:#17243b;--muted:#64748b;--line:#dce6f5;--white:#fff;--green:#16845b;--red:#c03950;--amber:#a56b12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+header{background:linear-gradient(120deg,#123b8b,#2563eb);color:white;padding:22px max(20px,calc((100% - 1200px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:800;letter-spacing:.2px}.brand small{display:block;font-size:12px;font-weight:400;opacity:.8}
+.wrap{max-width:1200px;margin:24px auto;padding:0 18px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tab{border:1px solid var(--line);background:white;color:var(--wine);padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer}.tab.active{background:var(--wine);color:white}
+.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.card,.box{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:0 8px 24px #183b7510}
+.metric-label{font-size:13px;color:var(--muted)}.metric{font-size:26px;font-weight:800;color:var(--wine);margin-top:4px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:5px 0 14px}
+h2{font-size:19px;margin:0}h3{font-size:16px;margin:0 0 13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{display:flex;flex-direction:column;gap:5px;min-width:145px;flex:1}
+label{font-size:12px;font-weight:700;color:var(--muted)}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid #ddcfd5;border-radius:9px;background:white;color:var(--ink);font:inherit;min-width:0}
+button{font:inherit}.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--wine);color:white;font-weight:700;cursor:pointer}.btn:hover{background:var(--wine2)}.btn.light{background:#eaf1ff;color:var(--wine)}.btn.danger{background:#fae9ec;color:#a3233d}.btn.small{padding:7px 10px;font-size:12px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:14px}table{border-collapse:collapse;width:100%;min-width:700px;background:white}th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}th{background:#f2f6ff;color:#234b91;white-space:nowrap}tr:last-child td{border-bottom:0}.empty{text-align:center;color:var(--muted);padding:24px}
+.pill{display:inline-block;padding:3px 8px;border-radius:30px;font-size:11px;font-weight:800}.hadir{background:#e4f5eb;color:#167345}.izin{background:#fff2d9;color:#8a5a08}.sakit{background:#e9efff;color:#3556a5}.alpha{background:#fde8eb;color:#a3233d}
+.note{font-size:12px;color:var(--muted);margin-top:9px}.actions{display:flex;gap:6px;flex-wrap:wrap}.hidden{display:none!important}
+
+.login-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 15% 15%,#dbeafe 0,transparent 32%),radial-gradient(circle at 90% 85%,#bfdbfe 0,transparent 30%),#f3f7ff}
+.login-card{width:min(100%,430px);background:#fff;border:1px solid #dce6f5;border-radius:24px;padding:32px;box-shadow:0 24px 70px #1e40af1c}
+.login-logo{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#1d4ed8,#60a5fa);display:grid;place-items:center;color:white;font-size:25px;font-weight:900;margin-bottom:20px}
+.login-title{font-size:27px;font-weight:850;letter-spacing:-.7px;margin:0;color:#172b4d}
+.login-sub{color:#64748b;font-size:14px;margin:7px 0 24px}
+.login-form{display:grid;gap:14px}.login-form .field{min-width:0}
+.login-form input{padding:13px 14px;border-radius:11px;background:#fbfdff}
+.login-form .btn{padding:13px;border-radius:11px;background:linear-gradient(100deg,#1d4ed8,#3b82f6);box-shadow:0 8px 18px #2563eb30}
+.login-help{font-size:12px;color:#64748b;text-align:center;margin-top:17px}
+.login-error{font-size:13px;color:#b4233a;background:#fff0f2;border-radius:9px;padding:10px;display:none}
+.header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#signOutBtn{background:#ffffff20;color:white;border:1px solid #ffffff55}
+
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.metric{font-size:21px}.wrap{padding:0 12px}.card,.box{padding:13px}}
+</style>
+</head>
+<body>
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-logo">H</div>
+    <h1 class="login-title">Selamat Datang</h1>
+    <p class="login-sub">Masuk ke HadirKita untuk mengelola absensi dan penggajian karyawan.</p>
+    <form id="loginForm" class="login-form">
+      <div class="field"><label>Email pengguna</label><input id="loginEmail" type="email" autocomplete="username" required placeholder="admin@perusahaan.com"></div>
+      <div class="field"><label>Kata sandi</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi"></div>
+      <div id="loginError" class="login-error"></div>
+      <button class="btn" id="loginSubmit" type="submit">Masuk ke Dashboard</button>
+    </form>
+    <div class="login-help">Gunakan akun yang telah dibuat di Supabase Authentication.</div>
+  </div>
+</div>
+<div id="appShell" class="hidden">
+<header><div class="brand">HadirKita <small>Sistem Absensi & Penggajian Karyawan</small></div><div class="header-right"><div id="today"></div><button id="signOutBtn" class="btn small">Keluar</button></div></header>
+<main class="wrap">
+<nav class="tabs">
+<button class="tab active" data-tab="dashboard">Dashboard</button>
+<button class="tab" data-tab="employees">Data Karyawan</button>
+<button class="tab" data-tab="attendance">Absensi</button>
+<button class="tab" data-tab="payroll">Penggajian</button>
+</nav>
+<section id="dashboard" class="panel active">
+<div class="grid">
+<div class="card"><div class="metric-label">Total Karyawan Aktif</div><div class="metric" id="mEmployees">0</div></div>
+<div class="card"><div class="metric-label">Hadir Hari Ini</div><div class="metric" id="mPresent">0</div></div>
+<div class="card"><div class="metric-label">Tidak Hadir Hari Ini</div><div class="metric" id="mAbsent">0</div></div>
+<div class="card"><div class="metric-label">Estimasi Gaji Bulan Ini</div><div class="metric" id="mPayroll">Rp0</div></div>
+</div>
+<div class="box"><div class="section-head"><h2>Ringkasan Absensi Hari Ini</h2><span id="todayLabel" class="note"></span></div><div id="todaySummary"></div></div>
+</section>
+
+<section id="employees" class="panel">
+<div class="section-head"><h2>Data Karyawan</h2><button class="btn light" onclick="resetEmployeeForm()">+ Karyawan Baru</button></div>
+<div class="box">
+<h3 id="employeeFormTitle">Data Karyawan (sinkron Supabase)</h3>
+<form id="employeeForm" class="row" onsubmit="return false">
+<input type="hidden" id="empId">
+<div class="field"><label>Nama lengkap</label><input id="empName" required placeholder="Nama karyawan"></div>
+<div class="field"><label>Jabatan</label><input id="empRole" placeholder="Contoh: Kasir"></div>
+<div class="field"><label>No. HP</label><input id="empPhone" placeholder="08xxxxxxxxxx"></div>
+<div class="field"><label>Gaji pokok bulanan (Rp)</label><input id="empSalary" type="number" min="0" required placeholder="3000000"></div>
+<div class="field"><label>Tunjangan tetap bulanan (Rp)</label><input id="empAllowance" type="number" min="0" value="0"></div>
+<div class="field"><label>Potongan per hari absen tanpa keterangan (Rp)</label><input id="empDeduction" type="number" min="0" value="0"></div>
+<div class="field" style="flex:0 0 auto"><button class="btn" type="button" disabled title="Menunggu pemetaan kolom tabel employees">Menunggu struktur database</button></div>
+</form>
+<p class="note">Gaji pokok dan tunjangan menjadi dasar penggajian bulanan. Potongan harian diterapkan untuk status Alpha saja.</p>
+</div>
+<p class="note">Pengelolaan tambah/edit karyawan sementara dinonaktifkan pada versi integrasi ini karena nama kolom tabel employees perlu dicocokkan terlebih dahulu. Data karyawan dibaca langsung dari Supabase.</p>
+<div class="table-wrap"><table><thead><tr><th>Nama</th><th>Jabatan</th><th>No. HP</th><th>Gaji Pokok</th><th>Tunjangan</th><th>Aksi</th></tr></thead><tbody id="employeeRows"></tbody></table></div>
+</section>
+
+<section id="attendance" class="panel">
+<div class="section-head"><h2>Pencatatan Absensi</h2></div>
+<div class="box">
+<form id="attendanceForm" class="row">
+<div class="field"><label>Tanggal</label><input id="attDate" type="date" required></div>
+<div class="field"><label>Karyawan</label><select id="attEmployee" required></select></div>
+<div class="field"><label>Status kehadiran</label><select id="attStatus"><option>Hadir</option><option>Izin</option><option>Sakit</option><option>Alpha</option></select></div>
+<div class="field"><label>Jam masuk</label><input id="attIn" type="time"></div>
+<div class="field"><label>Jam pulang</label><input id="attOut" type="time"></div>
+<div class="field"><label>Keterangan</label><input id="attNote" placeholder="Opsional"></div>
+<button class="btn" type="submit">Simpan Absensi</button>
+</form>
+<p class="note">Satu catatan absensi per karyawan per tanggal. Menyimpan ulang pada tanggal yang sama akan memperbarui catatan sebelumnya.</p>
+</div>
+<div class="section-head" style="margin-top:20px"><h2>Riwayat Absensi</h2><div class="row"><div class="field"><label>Filter bulan</label><input id="attMonth" type="month"></div><button class="btn light" onclick="exportAttendance()">Ekspor Absensi CSV</button></div></div>
+<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="attendanceRows"></tbody></table></div>
+</section>
+
+<section id="payroll" class="panel">
+<div class="section-head"><h2>Penggajian Bulanan</h2><div class="row"><div class="field"><label>Pilih bulan penggajian</label><input type="month" id="payMonth"></div><button class="btn light" onclick="exportPayroll()">Ekspor Slip Gaji CSV</button></div></div>
+<div class="grid">
+<div class="card"><div class="metric-label">Total Gaji Pokok</div><div class="metric" id="pBasic">Rp0</div></div>
+<div class="card"><div class="metric-label">Total Tunjangan</div><div class="metric" id="pAllowance">Rp0</div></div>
+<div class="card"><div class="metric-label">Total Potongan Alpha</div><div class="metric" id="pDeduction">Rp0</div></div>
+<div class="card"><div class="metric-label">Total Gaji Bersih</div><div class="metric" id="pNet">Rp0</div></div>
+</div>
+<div class="box"><h3>Rincian Gaji Karyawan</h3><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Alpha</th><th>Gaji Pokok</th><th>Tunjangan</th><th>Potongan</th><th>Gaji Bersih</th></tr></thead><tbody id="payrollRows"></tbody></table></div>
+<p class="note">Rumus: Gaji bersih = gaji pokok + tunjangan tetap − (jumlah Alpha × potongan harian). Sesuaikan komponen dan aturan penggajian dengan kebijakan perusahaan.</p></div>
+</section>
+<p class="note" style="text-align:center;margin:22px 0">Data dibaca dan disimpan melalui Supabase. Akses setiap pengguna mengikuti role dan kebijakan RLS database.</p>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// HadirKita v2 — Supabase Auth + database terpusat.
+// Publishable key boleh berada di browser; jangan pernah menaruh service_role key di sini.
+const SUPABASE_URL = 'https://ribzsnvchejaustgkokf.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_AGG-7huY7U5O6DXUr66doA_buzIKTpo';
+let sb=null, currentUser=null, profile=null, employees=[], attendance=[];
+const $=id=>document.getElementById(id);
+const rupiah=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
+const today=new Date();
+const iso=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+const monthNow=iso(today).slice(0,7);
+$('today').textContent=today.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('todayLabel').textContent=today.toLocaleDateString('id-ID');
+$('attDate').value=iso(today);$('attMonth').value=monthNow;$('payMonth').value=monthNow;
+function msg(el,text){el.textContent=text;el.style.display='block'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function empId(e){return e.id??e.employee_id}
+function empName(e){return e.full_name??e.name??e.employee_name??'Karyawan'}
+function empRole(e){return e.position??e.job_title??e.role??e.jabatan??'-'}
+function empPhone(e){return e.phone??e.phone_number??e.no_hp??'-'}
+function empSalary(e){return Number(e.basic_salary??e.salary??e.base_salary??e.gaji_pokok??0)}
+function empAllowance(e){return Number(e.allowance??e.fixed_allowance??e.tunjangan??0)}
+function empDeduction(e){return Number(e.daily_deduction??e.deduction_per_day??e.potongan_harian??0)}
+function setRoleUI(){
+  const admin=profile.role==='admin';
+  document.querySelectorAll('.tab').forEach(b=>{if(!admin&&['employees','payroll'].includes(b.dataset.tab))b.classList.add('hidden');else b.classList.remove('hidden')});
+  if(!admin){$('employeeForm').closest('.box').classList.add('hidden');$('attendanceForm').querySelector('#attEmployee').closest('.field').classList.add('hidden');}
+  else {$('employeeForm').closest('.box').classList.remove('hidden');$('attendanceForm').querySelector('#attEmployee').closest('.field').classList.remove('hidden');}
+  const title=document.querySelector('.brand'); title.innerHTML=`HadirKita <small>${profile.role==='admin'?'Administrator':'Karyawan'} · ${esc(profile.full_name||currentUser.email)}</small>`;
+}
+async function initialize(){
+ if(!window.supabase){msg($('loginError'),'Pustaka Supabase gagal dimuat. Periksa koneksi internet.');return}
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ const {data,error}=await sb.auth.getSession(); if(error){msg($('loginError'),error.message);return}
+ if(data.session) await loadProfileAndEnter(data.session.user);
+ sb.auth.onAuthStateChange(async(_event,session)=>{if(session){await loadProfileAndEnter(session.user)}else{currentUser=null;profile=null;$('appShell').classList.add('hidden');$('loginScreen').classList.remove('hidden')}});
+}
+async function loadProfileAndEnter(user){
+ currentUser=user;
+ const {data,error}=await sb.from('profiles').select('id,full_name,role,employee_id').eq('id',user.id).single();
+ if(error||!data){await sb.auth.signOut();msg($('loginError'),'Akun berhasil login, tetapi profil tidak ditemukan. Pastikan profiles.id sama dengan Auth User ID.');return}
+ if(!['admin','employee'].includes(data.role)){await sb.auth.signOut();msg($('loginError'),'Role akun tidak dikenali. Role yang didukung: admin atau employee.');return}
+ profile=data; $('loginError').style.display='none';$('loginScreen').classList.add('hidden');$('appShell').classList.remove('hidden');setRoleUI();
+ await refreshData();
+}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb){msg($('loginError'),'Supabase belum siap.');return}const b=$('loginSubmit');b.disabled=true;b.textContent='Memeriksa akun...';const {data,error}=await sb.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});b.disabled=false;b.textContent='Masuk ke Dashboard';if(error){msg($('loginError'),'Login gagal: '+error.message);return}await loadProfileAndEnter(data.user)});
+$('signOutBtn').addEventListener('click',async()=>{if(sb)await sb.auth.signOut()});
+async function refreshData(){
+ const admin=profile.role==='admin';
+ let eqId=admin?null:profile.employee_id;
+ let q=sb.from('employees').select('*'); if(eqId)q=q.eq('id',eqId);
+ const er=await q.order('created_at',{ascending:true});
+ if(er.error){console.error(er.error);alert('Gagal membaca employees: '+er.error.message);return}
+ employees=er.data||[];
+ let aq=sb.from('attendance').select('*').order('attendance_date',{ascending:false}); if(eqId)aq=aq.eq('employee_id',eqId);
+ const ar=await aq; if(ar.error){console.error(ar.error);alert('Gagal membaca attendance: '+ar.error.message);return}
+ attendance=ar.data||[]; render();
+}
+function statusPill(s){const k=String(s||'').toLowerCase();return `<span class="pill ${k==='hadir'?'hadir':k==='izin'?'izin':k==='sakit'?'sakit':'alpha'}">${esc(s)}</span>`}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');render()});
+function render(){
+ const admin=profile?.role==='admin';
+ $('employeeRows').innerHTML=employees.length?employees.map(e=>`<tr><td>${esc(empName(e))}</td><td>${esc(empRole(e))}</td><td>${esc(empPhone(e))}</td><td>${rupiah(empSalary(e))}</td><td>${rupiah(empAllowance(e))}</td><td>${admin?'<span class="note">Kelola melalui tabel employees</span>':'-'}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Belum ada data karyawan.</td></tr>';
+ $('attEmployee').innerHTML=employees.map(e=>`<option value="${esc(empId(e))}">${esc(empName(e))}</option>`).join('');
+ const todayRows=attendance.filter(a=>a.attendance_date===iso(today));const count=s=>todayRows.filter(a=>String(a.status).toLowerCase()===s.toLowerCase()).length;
+ $('mEmployees').textContent=admin?employees.length:'1';$('mPresent').textContent=count('Hadir');$('mAbsent').textContent=todayRows.filter(a=>String(a.status).toLowerCase()!=='hadir').length;
+ $('todaySummary').innerHTML=todayRows.length?`<div class="table-wrap"><table><thead><tr><th>Nama</th><th>Status</th><th>Jam Masuk</th><th>Jam Pulang</th></tr></thead><tbody>${todayRows.map(a=>{const e=employees.find(x=>String(empId(x))===String(a.employee_id));return `<tr><td>${esc(e?empName(e):'Karyawan')}</td><td>${statusPill(a.status)}</td><td>${esc(a.check_in||'-')}</td><td>${esc(a.check_out||'-')}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Belum ada absensi yang dicatat hari ini.</div>';
+ const am=$('attMonth').value||monthNow, ar=attendance.filter(a=>String(a.attendance_date||'').startsWith(am));
+ $('attendanceRows').innerHTML=ar.length?ar.map(a=>{const e=employees.find(x=>String(empId(x))===String(a.employee_id));return `<tr><td>${esc(a.attendance_date)}</td><td>${esc(e?empName(e):'Karyawan')}</td><td>${statusPill(a.status)}</td><td>${esc(a.check_in||'-')}</td><td>${esc(a.check_out||'-')}</td><td>${esc(a.notes||'-')}</td><td>${admin?`<button class="btn small danger" onclick="deleteAttendance('${a.id}')">Hapus</button>`:'-'}</td></tr>`}).join(''):'<tr><td colspan="7" class="empty">Belum ada absensi pada bulan ini.</td></tr>';
+ const pm=$('payMonth').value||monthNow;let totals={basic:0,allowance:0,deduction:0,net:0};const rows=employees.map(e=>{const list=attendance.filter(a=>String(a.employee_id)===String(empId(e))&&String(a.attendance_date||'').startsWith(pm));const c=s=>list.filter(x=>String(x.status).toLowerCase()===s.toLowerCase()).length;const basic=empSalary(e),allowance=empAllowance(e),deduction=c('Alpha')*empDeduction(e),net=Math.max(0,basic+allowance-deduction);totals.basic+=basic;totals.allowance+=allowance;totals.deduction+=deduction;totals.net+=net;return {name:empName(e),hadir:c('Hadir'),izin:c('Izin'),sakit:c('Sakit'),alpha:c('Alpha'),basic,allowance,deduction,net}});
+ $('payrollRows').innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.hadir}</td><td>${x.izin}</td><td>${x.sakit}</td><td>${x.alpha}</td><td>${rupiah(x.basic)}</td><td>${rupiah(x.allowance)}</td><td>${rupiah(x.deduction)}</td><td><b>${rupiah(x.net)}</b></td></tr>`).join(''):'<tr><td colspan="9" class="empty">Belum ada data karyawan.</td></tr>';
+ $('pBasic').textContent=rupiah(totals.basic);$('pAllowance').textContent=rupiah(totals.allowance);$('pDeduction').textContent=rupiah(totals.deduction);$('pNet').textContent=rupiah(totals.net);$('mPayroll').textContent=rupiah(totals.net);
+ if(!admin){$('payrollRows').innerHTML='<tr><td colspan="9" class="empty">Informasi penggajian hanya tersedia untuk Admin.</td></tr>';$('mPayroll').textContent='—'}
+}
+$('attendanceForm').addEventListener('submit',async e=>{e.preventDefault();const employeeId=profile.role==='admin'?$('attEmployee').value:profile.employee_id;if(!employeeId)return alert('Profil akun ini belum terhubung ke employees. Isi profiles.employee_id terlebih dahulu.');const payload={employee_id:employeeId,attendance_date:$('attDate').value,status:$('attStatus').value,check_in:$('attIn').value||null,check_out:$('attOut').value||null,notes:$('attNote').value.trim()||null};const b=e.submitter;b.disabled=true;const {error}=await sb.from('attendance').upsert(payload,{onConflict:'employee_id,attendance_date'});b.disabled=false;if(error){alert('Gagal menyimpan absensi: '+error.message+'\nPastikan constraint unik (employee_id, attendance_date) dan kebijakan RLS sudah tersedia.');return}$('attNote').value='';await refreshData()});
+window.deleteAttendance=async id=>{if(profile.role!=='admin'||!confirm('Hapus catatan absensi ini?'))return;const {error}=await sb.from('attendance').delete().eq('id',id);if(error)alert(error.message);else await refreshData()};
+function downloadCSV(name,rows){const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+window.exportAttendance=()=>{const m=$('attMonth').value||monthNow;const rows=[['Tanggal','Nama','Status','Jam Masuk','Jam Pulang','Keterangan'],...attendance.filter(a=>String(a.attendance_date||'').startsWith(m)).map(a=>[a.attendance_date,employees.find(e=>String(empId(e))===String(a.employee_id))?empName(employees.find(e=>String(empId(e))===String(a.employee_id))):'',a.status,a.check_in,a.check_out,a.notes])];downloadCSV('absensi-'+m+'.csv',rows)};
+window.exportPayroll=()=>{if(profile.role!=='admin')return;const m=$('payMonth').value||monthNow;const rows=[['Nama','Hadir','Izin','Sakit','Alpha','Gaji Pokok','Tunjangan','Potongan Alpha','Gaji Bersih'],...employees.map(e=>{const a=attendance.filter(x=>String(x.employee_id)===String(empId(e))&&String(x.attendance_date||'').startsWith(m));const c=s=>a.filter(x=>String(x.status).toLowerCase()===s.toLowerCase()).length;const d=c('Alpha')*empDeduction(e);return [empName(e),c('Hadir'),c('Izin'),c('Sakit'),c('Alpha'),empSalary(e),empAllowance(e),d,Math.max(0,empSalary(e)+empAllowance(e)-d)]})];downloadCSV('penggajian-'+m+'.csv',rows)};
+$('attMonth').onchange=render;$('payMonth').onchange=render;
+initialize();
+
+</script>
+</body>
+</html>
